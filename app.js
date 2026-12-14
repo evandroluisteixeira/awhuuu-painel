@@ -130,7 +130,8 @@
       tarefa("Estado da fila", async () => { S.estado = (await GH.json("site", "src/_data/fila_estado.json")).itens || {}; }),
       tarefa("Controle", async () => { const r = await GH.comSha("site", ARQ_CONTROLE); S.controle = r.texto ? JSON.parse(r.texto) : {}; S.controle.comandos ||= {}; S.controle.historico ||= []; }),
       tarefa("Robôs", carregarRobos),
-      tarefa("Prazos do PAINEL", carregarPrazos)
+      tarefa("Prazos do PAINEL", carregarPrazos),
+      tarefa("Vendas e jogos", async () => { if (window.PainelNegocio) await window.PainelNegocio.carregar(); })
     ]);
     S.carregado = true;
     $("#btn-atualizar").disabled = false;
@@ -189,6 +190,7 @@
     $("#modo").textContent = aberta ? `com a chave${S.usuario ? " de " + S.usuario : ""}` : "só leitura";
     $("#btn-chave").textContent = aberta ? "Trancar" : "Entrar com a chave";
     desenharGeral(); desenharFila(); desenharRobos();
+    if (window.PainelNegocio) window.PainelNegocio.desenhar();
   }
 
   /* ---------- visão geral: blocos que ele reordena e esconde ---------- */
@@ -198,7 +200,8 @@
     proximos: { titulo: "Próximos posts", fn: blocoProximos },
     prazos: { titulo: "Prazos do PAINEL", fn: blocoPrazos },
     robos: { titulo: "Robôs", fn: blocoRobos },
-    mudancas: { titulo: "Mudanças pelo painel", fn: (el) => listaMudancas(el, 8) }
+    mudancas: { titulo: "Mudanças pelo painel", fn: (el) => listaMudancas(el, 8) },
+    negocio: { titulo: "Vendas, visitas e jogos", fn: (el) => window.PainelNegocio ? window.PainelNegocio.resumo(el, () => abrirAba("negocio")) : null }
   };
   const layout = () => {
     const g = JSON.parse(localStorage.getItem("awhuuu-painel-blocos") || "null") || {};

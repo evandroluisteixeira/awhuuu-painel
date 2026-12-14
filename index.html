@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com https://hbkckbmzgxlbrfqcyscd.supabase.co; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
 <title>Painel do AWHUUU</title>
 <link rel="stylesheet" href="estilo.css">
 </head>
@@ -17,6 +17,7 @@
       <button role="tab" data-aba="geral" aria-selected="true">Visão geral</button>
       <button role="tab" data-aba="fila">Fila de publicação</button>
       <button role="tab" data-aba="robos">Robôs</button>
+      <button role="tab" data-aba="negocio">Vendas e jogos</button>
     </nav>
     <div class="acesso">
       <span id="modo" class="modo"></span>
@@ -63,6 +64,33 @@
         <div id="tabela-robos"></div>
       </div>
     </section>
+    <section id="aba-negocio" class="aba" hidden>
+      <div id="negocio-avisos"></div>
+      <div class="cartao">
+        <div class="cab"><h2>Este mês</h2><span class="sub" id="ng-atualizado"></span></div>
+        <div id="ng-numeros"></div>
+      </div>
+      <div class="cartao">
+        <div class="cab"><h2>Vendas e comissões</h2><span class="sub">As lojas não mandam esses números sozinhas. Lance aqui o que aparece no painel de cada loja; fica guardado no cérebro.</span></div>
+        <div id="ng-vendas"></div>
+      </div>
+      <div class="blocos">
+        <div class="cartao"><div class="cab"><h2>Cliques para as lojas</h2><span class="sub">últimos 30 dias</span></div><div id="ng-cliques"></div></div>
+        <div class="cartao"><div class="cab"><h2>Produtos mais clicados</h2><span class="sub">últimos 30 dias</span></div><div id="ng-produtos"></div></div>
+      </div>
+      <div class="cartao">
+        <div class="cab"><h2>Visitas ao site</h2><span class="sub" id="ng-visitas-sub"></span></div>
+        <div id="ng-visitas"></div>
+      </div>
+      <div class="blocos">
+        <div class="cartao"><div class="cab"><h2>Páginas mais vistas</h2><span class="sub">últimos 30 dias</span></div><div id="ng-paginas"></div></div>
+        <div class="cartao"><div class="cab"><h2>De onde as pessoas vêm</h2><span class="sub">últimos 30 dias</span></div><div id="ng-origens"></div></div>
+      </div>
+      <div class="cartao">
+        <div class="cab"><h2>Jogos</h2><span class="sub" id="ng-jogos-sub"></span></div>
+        <div id="ng-jogos"></div>
+      </div>
+    </section>
   </main>
 
   <aside id="gaveta" class="gaveta" hidden aria-live="polite"></aside>
@@ -103,6 +131,7 @@
 </div>
 <script src="config.js"></script>
 <script src="github.js"></script>
+<script src="negocio.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -39,7 +39,8 @@ window.PAINEL = {
       { repo: "site", arquivo: "carta.yml", nome: "Carta mensal", horas_max: 800, recebe: ["materias"], liga: ["substack"] },
       { repo: "cerebro", arquivo: "saude.yml", nome: "Painel de saúde", horas_max: 30, recebe: ["site"], liga: ["saude"] },
       { repo: "cerebro", arquivo: "copia-drive.yml", nome: "Cópia para o Drive", horas_max: 0, recebe: [], liga: ["drive"] },
-      { repo: "cerebro", arquivo: "copia-merch.yml", nome: "Artes do merch", horas_max: 0, recebe: [], liga: ["drive"] }
+      { repo: "cerebro", arquivo: "copia-merch.yml", nome: "Artes do merch", horas_max: 0, recebe: [], liga: ["drive"] },
+      { repo: "cerebro", arquivo: "medicao.yml", nome: "Medição do site", horas_max: 30, recebe: ["site"], liga: ["painel-dados"] }
     ],
     saidas: [
       { id: "site", nome: "Site awhuuu.com.br" },
@@ -49,9 +50,19 @@ window.PAINEL = {
       { id: "tiktok", nome: "TikTok" },
       { id: "substack", nome: "Substack e e-mail" },
       { id: "saude", nome: "Saúde (cérebro)" },
-      { id: "drive", nome: "Google Drive" }
+      { id: "drive", nome: "Google Drive" },
+      { id: "painel-dados", nome: "Este painel (vendas e visitas)" }
     ]
   },
 
-  blocosPadrao: ["numeros", "faixa", "prazos", "robos", "mudancas"]
+  blocosPadrao: ["numeros", "negocio", "faixa", "prazos", "robos", "mudancas"],
+
+  /* Vendas e jogos. A chave do Supabase abaixo é a pública (a mesma que o site usa); só lê o resumo dos jogos. */
+  supabase: { url: "https://hbkckbmzgxlbrfqcyscd.supabase.co", chave: "sb_publishable_0XtZRos6GghxuiOa_vXZMA_Lyhidwi4" },
+  jogos: {
+    "copa-do-rock": "Copa do Rock", "banda-do-dia": "Banda do Dia", "prova-do-lobo": "Prova do Lobo",
+    "qual-monstro": "Qual monstro", "estrada-666": "Estrada 666", "show-morto-vivo": "Show do Morto-Vivo",
+    "detetive-musical": "Detetive Musical"
+  },
+  diasNegocio: 30
 };

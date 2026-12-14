@@ -141,3 +141,17 @@ table.tab { width: 100%; border-collapse: collapse; font-size: 14px; }
 table.tab th, table.tab td { text-align: left; padding: 7px 8px; border-top: 1px solid var(--grade); vertical-align: top; }
 table.tab th { color: var(--text-secondary); font-weight: 600; font-size: 12.5px; border-top: 0; }
 @media (max-width: 640px) { .topo { padding: 8px 12px; } main { padding: 12px; } .abas { order: 3; flex-basis: 100%; overflow-x: auto; } }
+
+/* Vendas, visitas e jogos */
+.barrash { display: grid; gap: 6px; }
+.bh { display: grid; grid-template-columns: minmax(90px, 34%) 1fr auto; gap: 8px; align-items: center; font-size: 13px; }
+.bh-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); }
+.bh-trilho { height: 12px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+.bh-barra { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+.bh-barra.s1 { background: var(--series-1); } .bh-barra.s2 { background: var(--series-2); } .bh-barra.s3 { background: var(--series-3); }
+.bh b { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 3ch; text-align: right; }
+.rolagem { overflow-x: auto; }
+.inline, .inline-form { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.subtitulo { font-size: 14px; margin: 16px 0 8px; color: var(--text-secondary); font-weight: 600; }
+table.vendas input { width: 100%; min-width: 70px; box-sizing: border-box; padding: 4px 6px; border: 1px solid var(--borda); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); font: inherit; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
