@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<title>Painel do AWHUUU</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div class="viz-root">
+  <header class="topo">
+    <div class="marca">AWHUUU <span>painel</span></div>
+    <nav class="abas" role="tablist">
+      <button role="tab" data-aba="geral" aria-selected="true">Visão geral</button>
+      <button role="tab" data-aba="fila">Fila de publicação</button>
+      <button role="tab" data-aba="robos">Robôs</button>
+    </nav>
+    <div class="acesso">
+      <span id="modo" class="modo"></span>
+      <button id="btn-atualizar" class="sec">Atualizar</button>
+      <button id="btn-chave" class="sec">Chave</button>
+    </div>
+  </header>
+
+  <div id="aviso" class="aviso" hidden></div>
+
+  <main>
+    <section id="aba-geral" class="aba">
+      <div class="barra">
+        <p class="dica">Arraste os blocos pelas setas para reordenar. O olho esconde. A ordem fica guardada neste navegador.</p>
+        <div id="escondidos"></div>
+      </div>
+      <div id="blocos" class="blocos"></div>
+    </section>
+
+    <section id="aba-fila" class="aba" hidden>
+      <div class="barra filtros" id="filtros-fila"></div>
+      <div class="cartao">
+        <div class="cab"><h2>Posts por dia</h2><span class="sub" id="fila-resumo"></span></div>
+        <div id="grafico-fila"></div>
+      </div>
+      <div class="cartao">
+        <div class="cab"><h2>Calendário</h2><span class="sub">Arraste um post para outro dia, ou solte em cima de outro post para trocar os horários. Clique para editar.</span></div>
+        <div id="calendario" class="calendario"></div>
+      </div>
+      <div class="cartao">
+        <div class="cab"><h2>Mudanças feitas pelo painel</h2><span class="sub">O robô aplica na próxima rodada (alguns minutos depois de salvar).</span></div>
+        <div id="mudancas"></div>
+      </div>
+    </section>
+
+    <section id="aba-robos" class="aba" hidden>
+      <div class="cartao">
+        <div class="cab"><h2>Mapa dos robôs</h2><span class="sub">Cor = última rodada. Clique num robô para ver as rodadas, rodar agora ou pausar.</span></div>
+        <div id="mapa" class="mapa"></div>
+        <div class="legenda" id="legenda-mapa"></div>
+      </div>
+      <div class="cartao">
+        <div class="cab"><h2>Todos os robôs</h2></div>
+        <div id="tabela-robos"></div>
+      </div>
+    </section>
+  </main>
+
+  <aside id="gaveta" class="gaveta" hidden aria-live="polite"></aside>
+  <div id="dica" class="tooltip" hidden></div>
+
+  <dialog id="dlg-chave">
+    <form method="dialog" id="form-chave">
+      <h2>Chave do GitHub</h2>
+      <div id="chave-nova">
+        <p>Cole a chave (fine-grained token) que você criou. Ela fica guardada só neste navegador, trancada com um PIN que só você sabe.</p>
+        <label>Chave <input id="in-token" type="password" autocomplete="off" spellcheck="false"></label>
+        <label>PIN (4 ou mais dígitos) <input id="in-pin1" type="password" inputmode="numeric" autocomplete="off"></label>
+        <label>Repita o PIN <input id="in-pin2" type="password" inputmode="numeric" autocomplete="off"></label>
+      </div>
+      <div id="chave-abrir">
+        <p>Digite o PIN para destrancar a chave guardada neste navegador.</p>
+        <label>PIN <input id="in-pin" type="password" inputmode="numeric" autocomplete="off"></label>
+      </div>
+      <p id="chave-erro" class="erro"></p>
+      <div class="botoes">
+        <button value="cancelar" class="sec" formnovalidate>Fechar</button>
+        <button id="btn-esquecer" type="button" class="perigo">Esquecer a chave</button>
+        <button id="btn-ok-chave" type="button">Entrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-confirma">
+    <form method="dialog">
+      <h2 id="conf-titulo"></h2>
+      <p id="conf-texto"></p>
+      <div class="botoes">
+        <button value="nao" class="sec">Voltar</button>
+        <button value="sim" id="conf-sim">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+</div>
+<script src="config.js"></script>
+<script src="github.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
