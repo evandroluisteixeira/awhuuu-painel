@@ -1,7 +1,7 @@
 /* Painel do AWHUUU: aba Produção (o quadro da equipe).
    Lê painel/dados/quadro.json (gerado pelo robô Quadro no cérebro) e grava em equipe/pecas.json.
    Cada mudança feita aqui é um commit no cérebro; o robô Quadro refaz o quadro em ~1 minuto.
-   Decisões do Evandro (20/12/2026): papéis fixos, agentes deixam em "pronta" e o Diretor libera. */
+   Decisões do Evandro (20/12/2026): papéis fixos com personagens; a equipe publica sem esperar e o Diretor desfaz o que não gostar. */
 (function () {
   "use strict";
   const C = window.PAINEL, GH = window.GH;
@@ -25,7 +25,7 @@
   const rotData = (s) => { if (!s) return ""; s = String(s); if (/^\d{4}-\d{2}$/.test(s)) return "em " + s.slice(5, 7) + "/" + s.slice(0, 4); return s.length === 10 ? fDia.format(data(s)) : fDiaHora.format(data(s)).replace(",", ""); };
   const local16 = (s) => { if (!s) return ""; s = String(s); if (/^\d{4}-\d{2}$/.test(s)) return ""; return (s.length === 10 ? s + "T12:00" : s).slice(0, 16); };
   const papeis = () => (P.quadro?.equipe || []);
-  const nomePapel = (k) => papeis().find((r) => r.papel === k)?.nome || k;
+  const nomePapel = (k) => { const r = papeis().find((x) => x.papel === k); return r ? (r.personagem || r.nome) : k; };
 
   function aviso(texto, tipo = "") {
     const a = $("#aviso"); a.className = "aviso " + tipo; a.textContent = texto; a.hidden = !texto;
@@ -73,7 +73,7 @@
   function barraFiltros(el) {
     const tipos = [...new Set((P.quadro?.pecas || []).map((p) => p.tipo))].sort();
     const chip = (grupo, valor, rotulo) => `<button class="chip" data-f="${grupo}" data-v="${esc(valor)}" aria-pressed="${P.filtro[grupo] === valor}">${esc(rotulo)}</button>`;
-    el.innerHTML = `<div class="chips">${chip("papel", "", "Todos os papéis")}${papeis().map((r) => chip("papel", r.papel, r.nome)).join("")}</div>
+    el.innerHTML = `<div class="chips">${chip("papel", "", "Todos os papéis")}${papeis().map((r) => chip("papel", r.papel, r.personagem || r.nome)).join("")}</div>
       <div class="chips">${chip("tipo", "", "Todos os tipos")}${tipos.map((t) => chip("tipo", t, t)).join("")}</div>
       <div class="chips"><input id="pr-busca" type="search" placeholder="Buscar (título, nota)" value="${esc(P.filtro.busca)}" style="width:220px">
         <label class="dica" style="margin:0"><input type="checkbox" id="pr-antigas" ${P.filtro.antigas ? "checked" : ""} style="width:auto"> mostrar publicadas antigas</label>
@@ -166,7 +166,7 @@
       ${nova ? `<label>Identificador (curto, sem espaço; ex.: materia:nome, post:nome) <input id="pc-id" list="pc-dl-tipo-id" placeholder="materia:nome-da-peca"></label>` : ""}
       <label>Título <input id="pc-titulo" value="${esc(p.titulo)}" ${p.auto ? "disabled" : ""}></label>
       <label>Tipo (escreva ou escolha) <input id="pc-tipo" list="pc-dl-tipo" value="${esc(p.tipo)}"></label>${dl("pc-dl-tipo", TIPOS_SUGERIDOS)}
-      <label>Papel dono <select id="pc-papel">${papeis().map((r) => `<option value="${esc(r.papel)}" ${r.papel === p.papel ? "selected" : ""}>${esc(r.nome)} (${esc(r.ocupa)})</option>`).join("")}</select></label>
+      <label>Papel dono <select id="pc-papel">${papeis().map((r) => `<option value="${esc(r.papel)}" ${r.papel === p.papel ? "selected" : ""}>${esc(r.personagem || r.nome)}, ${esc(r.nome)} (${esc(r.quem_trabalha || r.ocupa)})</option>`).join("")}</select></label>
       <label>Etapa <select id="pc-etapa">${ETAPAS.map((e) => `<option value="${e}" ${e === p.etapa ? "selected" : ""}>${esc(NOME[e])}</option>`).join("")}</select></label>
       <label>Sai em (Brasília) <input type="datetime-local" id="pc-data" value="${esc(local16(p.data))}" ${p.auto ? "disabled" : ""}></label>
       <label>Prazo do trabalho <input type="datetime-local" id="pc-prazo" value="${esc(local16(p.prazo))}"></label>
@@ -177,10 +177,8 @@
       ${(p.fila || []).length ? `<p class="dica">Na fila de publicação como: ${(p.fila || []).map(esc).join(", ")}</p>` : ""}
       <div class="botoes">
         <button id="pc-salvar" ${pode ? "" : "disabled"}>${nova ? "Criar" : "Salvar"}</button>
-        ${!nova && p.etapa === "pronta" && !p.liberada_em ? `<button class="sec" id="pc-liberar" ${pode ? "" : "disabled"}>Liberar para a fila</button>` : ""}
         ${!nova && p.etapa === "ideia" ? `<button class="sec" id="pc-aprovar" ${pode ? "" : "disabled"}>Aprovar (sai do congelador)</button>` : ""}
       </div>
-      ${p.liberada_em ? `<p class="dica">Liberada em ${esc(rotData(p.liberada_em))}; a Redação põe na fila.</p>` : ""}
       ${!pode ? `<p class="dica">Entre com a chave para mudar.</p>` : ""}`;
     g.hidden = false;
     $("[data-fecha]", g).onclick = () => { g.hidden = true; };
@@ -197,8 +195,6 @@
       if (!nova && !Object.keys(mud).length) { aviso("Nada mudou."); return; }
       if (await gravar(novoId, mud, nova ? `nova peça ${novoId}` : `muda ${novoId}`)) g.hidden = true;
     };
-    const lib = $("#pc-liberar", g);
-    if (lib) lib.onclick = async () => { if (await gravar(p.id, { liberada_em: new Date().toISOString().slice(0, 16) }, `libera ${p.id}`)) g.hidden = true; };
     const apr = $("#pc-aprovar", g);
     if (apr) apr.onclick = async () => { if (await gravar(p.id, { etapa: "aprovada" }, `aprova ${p.id}`)) g.hidden = true; };
   }
@@ -209,11 +205,11 @@
     const mes = new Intl.DateTimeFormat("en-CA", { timeZone: C.fuso }).format(new Date()).slice(0, 7);
     const n = [[ps.filter((p) => p.atrasada).length, "atrasadas"], [ps.filter((p) => p.travada && !["publicada", "medida"].includes(p.etapa)).length, "travadas"],
       [ps.filter((p) => data(p.data) && data(p.data) >= agora && data(p.data) < semana).length, "saem em 7 dias"],
-      [ps.filter((p) => p.etapa === "pronta" && !p.liberada_em).length, "prontas esperando você"],
+      [ps.filter((p) => p.etapa === "pronta").length, "prontas fora da fila"],
       [ps.filter((p) => p.etapa === "ideia").length, "no congelador"]];
     el.innerHTML = `<p><b>Meta do mês:</b> ${esc(P.quadro.meta_do_mes?.[mes] || "sem meta definida")}</p>
       <div class="numeros">${n.map(([v, t]) => `<div class="numero"><b>${v}</b><span>${esc(t)}</span></div>`).join("")}</div>
-      <p class="dica">Equipe: ${papeis().map((r) => `${esc(r.nome)} = ${r.ativo ? esc(r.ocupa) : "VAGO"}`).join(" · ")}. Quadro montado ${esc(rotData(P.quadro.gerado_em))}; o robô refaz duas vezes por dia e a cada mudança.</p>`;
+      <p class="dica">Equipe: ${papeis().map((r) => `${esc(r.personagem || r.nome)} (${esc(r.nome)}${r.ativo ? ", com " + esc(r.quem_trabalha || r.ocupa) : ", VAGO"})`).join(" · ")}. Quadro montado ${esc(rotData(P.quadro.gerado_em))}; o robô refaz duas vezes por dia e a cada mudança.</p>`;
   }
   function desenharCorpo() {
     const el = $("#pr-corpo"); if (!el) return;
