@@ -130,7 +130,7 @@
       tarefa("Estado da fila", async () => { S.estado = (await GH.json("site", "src/_data/fila_estado.json")).itens || {}; }),
       tarefa("Controle", async () => { const r = await GH.comSha("site", ARQ_CONTROLE); S.controle = r.texto ? JSON.parse(r.texto) : {}; S.controle.comandos ||= {}; S.controle.historico ||= []; }),
       tarefa("Robôs", carregarRobos),
-      tarefa("Prazos do PAINEL", carregarPrazos),
+      tarefa("Quadro de produção", async () => { if (window.PainelProducao) { await window.PainelProducao.carregar(); S.prazos = GH.Chave.aberta() ? window.PainelProducao.prazos() : null; } }),
       tarefa("Vendas e jogos", async () => { if (window.PainelNegocio) await window.PainelNegocio.carregar(); })
     ]);
     S.carregado = true;
@@ -191,6 +191,7 @@
     $("#btn-chave").textContent = aberta ? "Trancar" : "Entrar com a chave";
     desenharGeral(); desenharFila(); desenharRobos();
     if (window.PainelNegocio) window.PainelNegocio.desenhar();
+    if (window.PainelProducao) window.PainelProducao.desenhar();
   }
 
   /* ---------- visão geral: blocos que ele reordena e esconde ---------- */
@@ -198,7 +199,7 @@
     numeros: { titulo: "Números de agora", largo: true, fn: blocoNumeros },
     faixa: { titulo: "Posts nos próximos dias", largo: true, fn: (el) => graficoDias(el, filaEfetiva(), C.diasFaixa) },
     proximos: { titulo: "Próximos posts", fn: blocoProximos },
-    prazos: { titulo: "Prazos do PAINEL", fn: blocoPrazos },
+    prazos: { titulo: "Prazos da produção", fn: blocoPrazos },
     robos: { titulo: "Robôs", fn: blocoRobos },
     mudancas: { titulo: "Mudanças pelo painel", fn: (el) => listaMudancas(el, 8) },
     negocio: { titulo: "Vendas, visitas e jogos", fn: (el) => window.PainelNegocio ? window.PainelNegocio.resumo(el, () => abrirAba("negocio")) : null }
@@ -274,8 +275,8 @@
   }
 
   function blocoPrazos(el) {
-    if (S.prazos === null) { el.innerHTML = `<p class="vazio">Os prazos vêm do PAINEL no repositório privado. Entre com a chave para ver.</p>`; return; }
-    if (!S.prazos.length) { el.innerHTML = `<p class="vazio">Nenhum prazo com data no PAINEL.</p>`; return; }
+    if (S.prazos === null) { el.innerHTML = `<p class="vazio">Os prazos vêm do quadro de produção, no repositório privado. Entre com a chave para ver.</p>`; return; }
+    if (!S.prazos.length) { el.innerHTML = `<p class="vazio">Nenhuma peça com prazo em aberto.</p>`; return; }
     const hoje = hojeChave();
     el.innerHTML = `<ul class="lista">${S.prazos.slice(0, 9).map((p) => `<li><span class="quando">${esc(rotuloDia(p.dia))}${p.dia < hoje ? "<br><small class='erro'>passou</small>" : ""}</span>
       <span class="resto">${esc(p.item)}<small>${esc(p.status)} · ${esc(p.quem)}</small></span></li>`).join("")}</ul>`;

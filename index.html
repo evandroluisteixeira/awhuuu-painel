@@ -15,6 +15,7 @@
     <div class="marca">AWHUUU <span>painel</span></div>
     <nav class="abas" role="tablist">
       <button role="tab" data-aba="geral" aria-selected="true">Visão geral</button>
+      <button role="tab" data-aba="producao">Produção</button>
       <button role="tab" data-aba="fila">Fila de publicação</button>
       <button role="tab" data-aba="robos">Robôs</button>
       <button role="tab" data-aba="negocio">Vendas e jogos</button>
@@ -36,6 +37,8 @@
       </div>
       <div id="blocos" class="blocos"></div>
     </section>
+
+    <section id="aba-producao" class="aba" hidden></section>
 
     <section id="aba-fila" class="aba" hidden>
       <div class="barra filtros" id="filtros-fila"></div>
@@ -132,6 +135,7 @@
 <script src="config.js"></script>
 <script src="github.js"></script>
 <script src="negocio.js"></script>
+<script src="producao.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
