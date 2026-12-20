@@ -131,6 +131,7 @@
       tarefa("Controle", async () => { const r = await GH.comSha("site", ARQ_CONTROLE); S.controle = r.texto ? JSON.parse(r.texto) : {}; S.controle.comandos ||= {}; S.controle.historico ||= []; }),
       tarefa("Robôs", carregarRobos),
       tarefa("Quadro de produção", async () => { if (window.PainelProducao) { await window.PainelProducao.carregar(); S.prazos = GH.Chave.aberta() ? window.PainelProducao.prazos() : null; } }),
+      tarefa("Sala de reunião", async () => { if (window.PainelSala) await window.PainelSala.carregar(); }),
       tarefa("Vendas e jogos", async () => { if (window.PainelNegocio) await window.PainelNegocio.carregar(); })
     ]);
     S.carregado = true;
@@ -192,6 +193,7 @@
     desenharGeral(); desenharFila(); desenharRobos();
     if (window.PainelNegocio) window.PainelNegocio.desenhar();
     if (window.PainelProducao) window.PainelProducao.desenhar();
+    if (window.PainelSala) window.PainelSala.desenhar();
   }
 
   /* ---------- visão geral: blocos que ele reordena e esconde ---------- */

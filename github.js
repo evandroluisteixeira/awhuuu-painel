@@ -72,6 +72,10 @@
         return { sha: d.sha, texto: b64utf8(d.content) };
       } catch (e) { if (e.status === 404) return { sha: null, texto: null }; throw e; }
     },
+    /* arquivo binário (foto): conteúdo em base64, para virar data: na tela */
+    async base64(qual, arq) { const d = await chamar(`${rp(qual)}/contents/${arq}?ref=main`); return { sha: d.sha, b64: (d.content || "").replace(/\n/g, "") }; },
+    gravarBase64: (qual, arq, b64, sha, mensagem) =>
+      chamar(`${rp(qual)}/contents/${arq}`, { metodo: "PUT", corpo: { message: mensagem, content: b64, branch: "main", ...(sha ? { sha } : {}) } }),
     gravar: (qual, arq, texto, sha, mensagem) =>
       chamar(`${rp(qual)}/contents/${arq}`, { metodo: "PUT", corpo: { message: mensagem, content: utf8b64(texto), branch: "main", ...(sha ? { sha } : {}) } }),
     fluxos: (qual) => chamar(`${rp(qual)}/actions/workflows?per_page=100`),
